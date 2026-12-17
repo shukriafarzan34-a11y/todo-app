@@ -1,0 +1,101 @@
+<% const formatDate = (d) => new Date(d).toLocaleString("en-US", { timeZone: "Asia/Karachi" }); -%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo Application</title>
+    <link rel="stylesheet" href="/global.css">
+</head>
+<body>
+    <%- include('partials/navbar') %>
+
+    <main>
+        <section class="form-section">
+            <h2>Add a New Todo</h2>
+            <form action="/todo" method="POST" class="todo-form">
+                <label for="title">Title</label>
+                <input id="title" type="text" name="title" placeholder="Enter todo title" required>
+
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="4" placeholder="Enter todo description"></textarea>
+
+                <button type="submit">Add Todo</button>
+            </form>
+        </section>
+
+        <section class="search-section">
+            <h2>Search Todos</h2>
+            <form action="/" method="GET" class="search-form">
+                <input type="search" name="search" value="<%= search %>" placeholder="Search by title or description">
+                <button type="submit">Search</button>
+                <a href="/">Show All</a>
+            </form>
+            <% if (search) { %>
+                <p class="search-message">Search results for: <strong><%= search %></strong></p>
+            <% } %>
+        </section>
+
+        <section>
+            <h2>Your Todos</h2>
+            <% if (todos.length === 0) { %>
+                <p class="empty-message">No todos found.</p>
+            <% } %>
+
+            <div class="todo-container">
+                <% todos.forEach(t => { %>
+                    <article class="todo">
+                        <h3><%= t.title %></h3>
+                        <p><%= t.description %></p>
+                        <small><%= formatDate(t.date) %></small>
+                        <div class="todo-actions">
+                            <button type="button" data-todo="<%= JSON.stringify({ _id: t._id, title: t.title, description: t.description, date: formatDate(t.date) }) %>" onclick="updateTodo(JSON.parse(this.dataset.todo))">Edit</button>
+                            <button type="button" class="delete-button" onclick="removeTodo('<%= t._id %>')">Remove</button>
+                        </div>
+                    </article>
+                <% }) %>
+            </div>
+        </section>
+    </main>
+
+    <div class="update-todo"></div>
+
+    <script>
+        const updateTodoContainer = document.querySelector(".update-todo");
+
+        function updateTodo(todo) {
+            updateTodoContainer.innerHTML = `
+                <form action="/todo/${todo._id}" method="POST" class="edit-form">
+                    <h2>Update Todo</h2>
+                    <label>Title</label>
+                    <input type="text" name="title" required>
+                    <label>Description</label>
+                    <textarea name="description" rows="5"></textarea>
+                    <p>${todo.date}</p>
+                    <button type="submit">Save Changes</button>
+                    <button type="button" onclick="closeUpdateBox()">Cancel</button>
+                </form>
+            `;
+            updateTodoContainer.querySelector('input[name="title"]').value = todo.title;
+            updateTodoContainer.querySelector('textarea[name="description"]').value = todo.description;
+            updateTodoContainer.style.display = "flex";
+        }
+
+        function closeUpdateBox() {
+            updateTodoContainer.style.display = "none";
+            updateTodoContainer.innerHTML = "";
+        }
+
+        async function removeTodo(id) {
+            if (!confirm("Are you sure you want to remove this todo?")) return;
+
+            const response = await fetch(`/todo/${id}`, { method: "DELETE" });
+            if (response.ok) {
+                window.location.reload();
+            } else {
+                alert("Unable to remove todo. Please try again.");
+            }
+        }
+    </script>
+</body>
+</html>
