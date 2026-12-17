@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/global.css">
 </head>
 <body>
-    <%- include('partials/navbar') %>
+   <nav><h1>Todo App</h1></nav>
 
     <main>
         <section class="form-section">
